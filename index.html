@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixora - Social Network</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- LOGIN & SIGNUP SCREEN -->
+    <div id="login-container" class="login-container">
+        <div class="login-card">
+            <div class="logo">PIXORA</div>
+            
+            <!-- Login Form Section -->
+            <div id="auth-login-section">
+                <h3>Login to your account</h3>
+                <input type="text" id="login-username" placeholder="Enter Username">
+                <p id="login-error" style="color: var(--danger); font-size: 0.85rem; display: none; margin-bottom: 0.8rem;">User not found!</p>
+                <button class="btn-primary" style="width: 100%;" onclick="handleLogin()">Login</button>
+                <p style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">Don't have an account? <a href="#" onclick="toggleAuthMode('signup')" style="color: var(--accent); font-weight: 600; text-decoration: none;">Sign Up</a></p>
+            </div>
+
+            <!-- Sign Up Form Section -->
+            <div id="auth-signup-section" style="display: none;">
+                <h3>Create a new account</h3>
+                <input type="text" id="signup-username" placeholder="Choose a Username">
+                <p id="signup-error" style="color: var(--danger); font-size: 0.85rem; display: none; margin-bottom: 0.8rem;">Username already exists!</p>
+                <p id="signup-success" style="color: var(--success); font-size: 0.85rem; display: none; margin-bottom: 0.8rem;">Account created successfully! Redirecting...</p>
+                <button class="btn-primary" style="width: 100%;" onclick="handleSignUp()">Sign Up</button>
+                <p style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">Already have an account? <a href="#" onclick="toggleAuthMode('login')" style="color: var(--accent); font-weight: 600; text-decoration: none;">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="app-container" id="main-app" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div>
+                <div class="logo">PIXORA</div>
+                <nav>
+                    <a href="#" id="nav-feed" class="active" onclick="switchTab('feed')"><i class="fas fa-home"></i> <span>Feed</span></a>
+                    <a href="#" id="nav-messages" onclick="switchTab('messages')"><i class="fas fa-paper-plane"></i> <span>Messages</span></a>
+                    <a href="#" id="nav-settings" onclick="switchTab('settings')"><i class="fas fa-cog"></i> <span>Settings</span></a>
+                </nav>
+            </div>
+            
+            <!-- Profile Controls Section -->
+            <div class="profile-control-box">
+                <div class="profile-switcher">
+                    <h4>Current User</h4>
+                    <div id="current-user-display" style="font-weight: 600; padding: 0.5rem 0; color: var(--sidebar-active); font-size: 1.1rem;"></div>
+                </div>
+                <button class="btn-primary" style="width: 100%; margin-top: 0.5rem; background-color: transparent; border: 1px solid var(--danger); color: var(--danger);" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- FEED TAB -->
+            <section id="feed-tab" class="tab-content active">
+                <div class="feed-header">
+                    <h2>Home Feed</h2>
+                    <button class="btn-primary" onclick="openPostModal()"><i class="fas fa-plus"></i> Create Post</button>
+                </div>
+                <div id="posts-container"></div>
+            </section>
+
+            <!-- MESSAGES TAB -->
+            <section id="messages-tab" class="tab-content">
+                <h2>Direct Messages</h2>
+                <div class="messaging-container">
+                    <div class="chat-list" id="chat-list"></div>
+                    <div class="chat-box">
+                        <div class="chat-header" id="chat-header">Select a profile to chat</div>
+                        <div class="chat-messages" id="chat-messages"></div>
+                        <div class="chat-input-area">
+                            <input type="text" id="msg-input" placeholder="Type a message...">
+                            <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SETTINGS TAB (ENHANCED) -->
+            <section id="settings-tab" class="tab-content">
+                <h2>Account Settings</h2>
+                <div class="settings-grid">
+                    <!-- Privacy Settings -->
+                    <div class="setting-item-card">
+                        <div class="setting-icon"><i class="fas fa-user-shield"></i></div>
+                        <div class="setting-details">
+                            <h3>Account Privacy</h3>
+                            <p>Make your account private. Only followers can see your content.</p>
+                        </div>
+                        <div class="setting-action">
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Activity Status -->
+                    <div class="setting-item-card">
+                        <div class="setting-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);"><i class="fas fa-circle-notch"></i></div>
+                        <div class="setting-details">
+                            <h3>Activity Status</h3>
+                            <p>Allow accounts you follow to see when you were last active.</p>
+                        </div>
+                        <div class="setting-action">
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Archive -->
+                    <div class="setting-item-card">
+                        <div class="setting-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;"><i class="fas fa-archive"></i></div>
+                        <div class="setting-details">
+                            <h3>Archive</h3>
+                            <p>View and manage posts that you have hidden from your primary feed timeline.</p>
+                        </div>
+                        <div class="setting-action">
+                            <button class="btn-secondary">Open Archive</button>
+                        </div>
+                    </div>
+
+                    <!-- Saved Posts -->
+                    <div class="setting-item-card">
+                        <div class="setting-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;"><i class="fas fa-bookmark"></i></div>
+                        <div class="setting-details">
+                            <h3>Saved Items</h3>
+                            <p>Review the photos, workspaces, and posts you bookmarked.</p>
+                        </div>
+                        <div class="setting-action">
+                            <button class="btn-secondary">View Saved</button>
+                        </div>
+                    </div>
+
+                    <!-- Blocked Users -->
+                    <div class="setting-item-card">
+                        <div class="setting-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);"><i class="fas fa-ban"></i></div>
+                        <div class="setting-details">
+                            <h3>Blocked Accounts</h3>
+                            <p>See list of users you blocked from sending messages or viewing your activity.</p>
+                        </div>
+                        <div class="setting-action">
+                            <button class="btn-secondary" style="color: var(--danger);">Manage Blocked</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div id="postModal" class="modal" style="display:none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.4); justify-content:center; align-items:center; z-index: 1000;">
+        <div class="login-card" style="position:relative; width: 450px; background: white;">
+            <span style="position:absolute; top:1rem; right:1.5rem; font-size:1.5rem; cursor:pointer;" onclick="closePostModal()">&times;</span>
+            <h3 style="margin-top:0;">Create a New Post</h3>
+            <textarea id="post-caption" placeholder="What's on your mind?" style="width:100%; height:100px; padding:0.5rem; border-radius:8px; border:1px solid var(--border-color); outline:none; resize:none; margin-bottom:1rem;"></textarea>
+            <input type="text" id="post-img-url" placeholder="Image URL (Optional)">
+            <button class="btn-primary" style="width:100%;" onclick="submitPost()">Post</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
